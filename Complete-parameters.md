@@ -8,23 +8,17 @@ Global settings for max resources available per process in your system
 
 ## Multi-model specific settings
     
-- with_master: set true when you want to multi-model mode using a master table
-    
-- master_outdir: main outdir to set up all runs
-- master_log_dir: main log dir
-- shared_config_file: nextflow config file containing all shared parameters across runs (like input files)
-- pheno_chunk_size: max number of phenotypes to test in a single run
-- missing_tolerance: max allowed missing data in the input phenotypes when aggregating traits
-- max_gwas_submit: max number of concurrent gwas runs
-- gwas_submit_profile: profile(s) to be used by gwas run executions
-- nextflow_module: modules needed on HPC to submit nextflow command (typically a nextflow module and a singularity module). Multiple modules are separated by column like `'nextflow/22.10.1:singularity'`
+- models_table                          = null //when a table is provided, this activates master table mode
+- pheno_chunk_size                      = 50 //maximum number of phenotypes for a single GWAS run
+- missing_tolerance                     = 0.1 //max fraction of missing values per phenotype when assembling execution groups
 
 ## General settings per run
 
-- project: project name. Max 50 chars. No spaces allowed. Use only alphanumeric, underscores, or dashes
+- project: project name. **Max 50 chars. No spaces allowed. Use only alphanumeric, underscores, or dashes**
 - project_date: usually configured automatically to execution date, but you can override the date manually
 - outdir: a specific outdir for the project, if null the project id is used as output dir, otherwise `outdir/project_id/`
 - chromosomes: chromosomes to include in the analysis. Accepts comma separated lists and intervals like `1-5,8-12,22`
+- master_log_dir: set this to redirect all logs to a specific folder
 
 ## Input files
 
@@ -150,11 +144,12 @@ These are mandatory when running rare var analysis
 ## RARE VARIANTS RESULTS ANNOTATION
 
     rarevar_min_log10p                    = 5 //results with -log10(p) above this will be reported as top hits
-    rarevar_tophits_min_value             = 1.3 //results with -log10(stat_value) above this will be annotated in plots
-    rarevar_stat_test                     = "BONF_bygroup" //Stat value to filter on. Possible values: "pvalue", "FDR_bygroup", "FDR_alltests", "BONF_bygroup", "BONF_alltests"
+    rarevar_stat_test                     = "BONF_bygroup" //Stat value to filter on. Possible values: "FDR_bygroup", "FDR_alltests", "BONF_bygroup", "BONF_alltests"
+    rarevar_stat_test_threshold           = 1.3 //results with -log10(stat_value) above this will be annotated in a dedicated manhattan plot
 
 ## REPORT SETTINGS
 
     make_report                           = true //it can be useful to disable when analyzing many phenotypes
-    plot_ylimit                           = 0
-    manhattan_annotation_enabled          = true
+    manhattan_annotations                 = 'genes' //how to annotate peaks in manhattan plot. Either 'genes' or 'snpid'
+    regional_plot_window_kb               = 300 //window size in kb for regional plots. This value is added on each side of the locus when plotting
+    n_top_loci_plot                       = 5 //number of top loci to plot in regional plots
